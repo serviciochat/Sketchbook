@@ -5,241 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e1e1e" />
   <title>Caligrafía y Dibujo Offline</title>
-  <link id="manifestLink" rel="manifest" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Caligrafía Offline","short_name":"Caligrafía","start_url":"./","scope":"./","display":"standalone","background_color":"#121212","theme_color":"#1e1e1e"}' />
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #121212;
-      color: #fff;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
-      background: #1e1e1e;
-      border-bottom: 1px solid #2e2e2e;
-      z-index: 20;
-    }
-
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      background: #2f2f2f;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: #1e1e1e; border-bottom: 1px solid #2e2e2e; z-index: 20; }
+    .top-group { display: flex; align-items: center; gap: 4px; }
+    .btn { border: none; border-radius: 9px; padding: 7px 9px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #2f2f2f; }
     .btn:active { transform: scale(0.94); }
     .btn-upload { background: #2563eb; }
     .btn-save { background: #16a34a; }
     .btn-zoom { min-width: 30px; padding: 7px 6px; font-size: 12px; }
-
-    .btn-trash {
-      background: #dc2626;
-      width: 34px;
-      height: 32px;
-      padding: 0;
-      font-size: 15px;
-    }
-
-    .offline-badge {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #14532d;
-      color: #bbf7d0;
-      border: 1px solid #22c55e55;
-      white-space: nowrap;
-    }
-
-    .offline-badge.no-net {
-      background: #78350f;
-      color: #fde68a;
-      border-color: #f59e0b66;
-    }
-
-    .floating-controls {
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 30;
-    }
-
-    body.clean-mode .top-bar,
-    body.clean-mode .bottom-panel {
-      display: none;
-    }
-
-    body.clean-mode .floating-controls {
-      display: flex;
-    }
-
-    .float-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(24, 24, 24, 0.88);
-      color: #fff;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .float-trash {
-      background: rgba(220, 38, 38, 0.94);
-    }
-
-    .workspace {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-      background: #0a0a0a;
-      background-image: radial-gradient(#262626 1px, transparent 1px);
-      background-size: 18px 18px;
-      touch-action: none;
-    }
-
-    .stage {
-      position: absolute;
-      top: 0;
-      left: 0;
-      transform-origin: 0 0;
-      will-change: transform;
-    }
-
-    #bgImage {
-      display: none;
-      pointer-events: none;
-    }
-
-    #drawCanvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      touch-action: none;
-    }
-
-    .bottom-panel {
-      background: #1e1e1e;
-      border-top: 1px solid #2e2e2e;
-      padding: 7px 10px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      z-index: 20;
-    }
-
-    .brushes-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .btn-trash { background: #dc2626; width: 34px; height: 32px; padding: 0; font-size: 15px; }
+    .offline-badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e55; white-space: nowrap; }
+    .offline-badge.no-net { background: #78350f; color: #fde68a; border-color: #f59e0b66; }
+    .floating-controls { position: fixed; top: 10px; right: 10px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
+    body.clean-mode .top-bar, body.clean-mode .bottom-panel { display: none; }
+    body.clean-mode .floating-controls { display: flex; }
+    .float-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2); background: rgba(24,24,24,0.88); color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .float-trash { background: rgba(220,38,38,0.94); }
+    .workspace { position: relative; flex: 1; overflow: hidden; background: #0a0a0a; background-image: radial-gradient(#262626 1px, transparent 1px); background-size: 18px 18px; touch-action: none; }
+    .stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    #bgImage { display: none; pointer-events: none; }
+    #drawCanvas { position: absolute; top: 0; left: 0; touch-action: none; }
+    .bottom-panel { background: #1e1e1e; border-top: 1px solid #2e2e2e; padding: 7px 10px 9px; display: flex; flex-direction: column; gap: 7px; z-index: 20; }
+    .brushes-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .brushes-row::-webkit-scrollbar { display: none; }
-
-    .brush-btn {
-      flex: 0 0 auto;
-      border: 1.5px solid #3a3a3a;
-      background: #2a2a2a;
-      color: #e5e5e5;
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .brush-btn.active {
-      border-color: #60a5fa;
-      background: #1d4ed8;
-      color: #fff;
-    }
-
-    .controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .colors {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-    }
-
-    .color-swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #444;
-      cursor: pointer;
-      flex: 0 0 auto;
-    }
-
-    .color-swatch.active {
-      border-color: #fff;
-      transform: scale(1.12);
-    }
-
-    #colorPicker {
-      width: 26px;
-      height: 26px;
-      border: none;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .size-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 110px;
-      font-size: 12px;
-    }
-
-    .size-control input[type="range"] {
-      width: 100%;
-      accent-color: #3b82f6;
-    }
-
+    .brush-btn { flex: 0 0 auto; border: 1.5px solid #3a3a3a; background: #2a2a2a; color: #e5e5e5; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .brush-btn.active { border-color: #60a5fa; background: #1d4ed8; color: #fff; }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .colors { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #444; cursor: pointer; flex: 0 0 auto; }
+    .color-swatch.active { border-color: #fff; transform: scale(1.12); }
+    #colorPicker { width: 26px; height: 26px; border: none; padding: 0; background: transparent; cursor: pointer; }
+    .size-control { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 110px; font-size: 12px; }
+    .size-control input[type="range"] { width: 100%; accent-color: #3b82f6; }
     input[type="file"] { display: none; }
   </style>
 </head>
@@ -260,7 +60,6 @@
       <button class="btn" id="undoBtn">↩️</button>
       <span class="offline-badge" id="netBadge">Offline listo</span>
     </div>
-
     <div class="top-group">
       <button class="btn" id="hideUiBtn" title="Ocultar paneles">👁️</button>
       <button class="btn btn-trash" id="clearBtn" title="Borrar dibujo">🗑️</button>
@@ -284,7 +83,6 @@
       <button class="brush-btn" data-brush="marker">🖍️ Marcador</button>
       <button class="brush-btn" data-brush="eraser">🧽 Borrador</button>
     </div>
-
     <div class="controls-row">
       <div class="colors" id="colorPalette">
         <div class="color-swatch active" data-color="#111111" style="background:#111111;"></div>
@@ -296,7 +94,6 @@
         <div class="color-swatch" data-color="#9333ea" style="background:#9333ea;"></div>
         <input type="color" id="colorPicker" value="#111111" />
       </div>
-
       <div class="size-control">
         <span><strong id="sizeValue">6</strong></span>
         <input type="range" id="sizeRange" min="1" max="50" value="6" />
@@ -327,27 +124,13 @@
     const sizeValue = document.getElementById('sizeValue');
     const colorPicker = document.getElementById('colorPicker');
 
-    const STORAGE_KEY_BG = 'caligrafia_offline_bg_v1';
-    const STORAGE_KEY_VIEW = 'caligrafia_offline_view_v1';
+    const STORAGE_BG = 'caligrafia_bg_v1';
+    const STORAGE_VIEW = 'caligrafia_view_v1';
 
-    let docW = 900;
-    let docH = 1400;
-    let scale = 1;
-    let panX = 0;
-    let panY = 0;
-
-    let currentBrush = 'fineliner';
-    let currentColor = '#111111';
-    let currentSize = 6;
-
-    let mode = 'none';
-    let lastX = 0;
-    let lastY = 0;
-    let lastTime = 0;
-    let lastWidth = 6;
-    let pinchStartDist = 0;
-    let pinchStartScale = 1;
-    let pinchStartCenter = null;
+    let docW = 900, docH = 1400, scale = 1, panX = 0, panY = 0;
+    let currentBrush = 'fineliner', currentColor = '#111111', currentSize = 6;
+    let mode = 'none', lastX = 0, lastY = 0, lastTime = 0, lastWidth = 6;
+    let pinchStartDist = 0, pinchStartScale = 1, pinchStartCenter = null;
 
     const history = [];
     const MAX_HISTORY = 20;
@@ -361,105 +144,59 @@
     window.addEventListener('offline', updateNetBadge);
     updateNetBadge();
 
-    // Manifest en memoria para instalar como app
-    (function setupManifest() {
-      try {
-        const manifest = {
-          name: 'Caligrafía Offline',
-          short_name: 'Caligrafía',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#121212',
-          theme_color: '#1e1e1e'
-        };
-        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        document.getElementById('manifestLink').href = URL.createObjectURL(mBlob);
-      } catch (_) {}
-    })();
-
-    function saveViewState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_VIEW, JSON.stringify({ scale, panX, panY, docW, docH }));
-      } catch (_) {}
+    function saveView() {
+      try { localStorage.setItem(STORAGE_VIEW, JSON.stringify({ scale, panX, panY, docW, docH })); } catch (_) {}
     }
 
     function applyTransform(persist = true) {
       stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-      if (persist) saveViewState();
+      if (persist) saveView();
     }
 
     function setDocSize(w, h) {
       docW = Math.max(200, Math.round(w));
       docH = Math.max(200, Math.round(h));
-
       const temp = document.createElement('canvas');
-      temp.width = canvas.width;
-      temp.height = canvas.height;
+      temp.width = canvas.width; temp.height = canvas.height;
       temp.getContext('2d').drawImage(canvas, 0, 0);
-
-      stage.style.width = docW + 'px';
-      stage.style.height = docH + 'px';
-      canvas.width = docW;
-      canvas.height = docH;
-      canvas.style.width = docW + 'px';
-      canvas.style.height = docH + 'px';
-      bgImage.style.width = docW + 'px';
-      bgImage.style.height = docH + 'px';
-
-      if (temp.width > 0 && temp.height > 0) {
-        ctx.drawImage(temp, 0, 0, docW, docH);
-      }
+      stage.style.width = docW + 'px'; stage.style.height = docH + 'px';
+      canvas.width = docW; canvas.height = docH;
+      canvas.style.width = docW + 'px'; canvas.style.height = docH + 'px';
+      bgImage.style.width = docW + 'px'; bgImage.style.height = docH + 'px';
+      if (temp.width && temp.height) ctx.drawImage(temp, 0, 0, docW, docH);
     }
 
     function fitScreen(cover = false) {
       const r = workspace.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      scale = cover
-        ? Math.max(r.width / docW, r.height / docH)
-        : Math.min(r.width / docW, r.height / docH);
+      scale = cover ? Math.max(r.width / docW, r.height / docH) : Math.min(r.width / docW, r.height / docH);
       panX = (r.width - docW * scale) / 2;
       panY = (r.height - docH * scale) / 2;
       applyTransform(true);
     }
 
-    function restoreSavedSession() {
+    (function restore() {
       try {
-        const savedBg = localStorage.getItem(STORAGE_KEY_BG);
-        if (savedBg) {
+        const bg = localStorage.getItem(STORAGE_BG);
+        if (bg) {
           const img = new Image();
           img.onload = () => {
-            bgImage.src = savedBg;
-            bgImage.style.display = 'block';
+            bgImage.src = bg; bgImage.style.display = 'block';
             setDocSize(img.naturalWidth, img.naturalHeight);
-            const savedView = JSON.parse(localStorage.getItem(STORAGE_KEY_VIEW) || 'null');
-            if (savedView && savedView.scale) {
-              scale = savedView.scale;
-              panX = savedView.panX || 0;
-              panY = savedView.panY || 0;
-              applyTransform(false);
-            } else {
-              fitScreen(true);
-            }
+            const v = JSON.parse(localStorage.getItem(STORAGE_VIEW) || 'null');
+            if (v && v.scale) { scale = v.scale; panX = v.panX || 0; panY = v.panY || 0; applyTransform(false); }
+            else fitScreen(true);
           };
-          img.src = savedBg;
+          img.src = bg;
           return;
         }
       } catch (_) {}
       setDocSize(900, 1400);
       fitScreen(false);
-    }
+    })();
 
-    restoreSavedSession();
-
-    hideUiBtn.addEventListener('click', () => {
-      document.body.classList.add('clean-mode');
-      requestAnimationFrame(() => fitScreen(false));
-    });
-
-    showUiBtn.addEventListener('click', () => {
-      document.body.classList.remove('clean-mode');
-      requestAnimationFrame(() => fitScreen(false));
-    });
+    hideUiBtn.addEventListener('click', () => { document.body.classList.add('clean-mode'); requestAnimationFrame(() => fitScreen(false)); });
+    showUiBtn.addEventListener('click', () => { document.body.classList.remove('clean-mode'); requestAnimationFrame(() => fitScreen(false)); });
 
     function zoomAt(factor, cx, cy) {
       const next = Math.max(0.25, Math.min(8, scale * factor));
@@ -470,16 +207,8 @@
       applyTransform(true);
     }
 
-    zoomInBtn.addEventListener('click', () => {
-      const r = workspace.getBoundingClientRect();
-      zoomAt(1.3, r.width / 2, r.height / 2);
-    });
-
-    zoomOutBtn.addEventListener('click', () => {
-      const r = workspace.getBoundingClientRect();
-      zoomAt(0.75, r.width / 2, r.height / 2);
-    });
-
+    zoomInBtn.addEventListener('click', () => { const r = workspace.getBoundingClientRect(); zoomAt(1.3, r.width / 2, r.height / 2); });
+    zoomOutBtn.addEventListener('click', () => { const r = workspace.getBoundingClientRect(); zoomAt(0.75, r.width / 2, r.height / 2); });
     zoomResetBtn.addEventListener('click', () => fitScreen(false));
     fillBtn.addEventListener('click', () => fitScreen(true));
 
@@ -502,72 +231,53 @@
         const dataUrl = ev.target.result;
         const img = new Image();
         img.onload = () => {
-          bgImage.src = dataUrl;
-          bgImage.style.display = 'block';
+          bgImage.src = dataUrl; bgImage.style.display = 'block';
           setDocSize(img.naturalWidth, img.naturalHeight);
           fitScreen(true);
-          try { localStorage.setItem(STORAGE_KEY_BG, dataUrl); } catch (_) {}
+          try { localStorage.setItem(STORAGE_BG, dataUrl); } catch (_) {}
         };
         img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     });
 
-    document.querySelectorAll('.brush-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentBrush = btn.dataset.brush;
-      });
-    });
+    document.querySelectorAll('.brush-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentBrush = btn.dataset.brush;
+    }));
 
-    document.querySelectorAll('.color-swatch').forEach(swatch => {
-      swatch.addEventListener('click', () => {
-        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
-        swatch.classList.add('active');
-        currentColor = swatch.dataset.color;
-        colorPicker.value = currentColor;
-      });
-    });
+    document.querySelectorAll('.color-swatch').forEach(swatch => swatch.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      swatch.classList.add('active');
+      currentColor = swatch.dataset.color;
+      colorPicker.value = currentColor;
+    }));
 
     colorPicker.addEventListener('input', (e) => {
       currentColor = e.target.value;
       document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
     });
 
-    sizeRange.addEventListener('input', (e) => {
-      currentSize = parseInt(e.target.value, 10);
-      sizeValue.textContent = currentSize;
-    });
+    sizeRange.addEventListener('input', (e) => { currentSize = parseInt(e.target.value, 10); sizeValue.textContent = currentSize; });
 
-    function clearDrawing() {
-      saveState();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
+    function clearDrawing() { saveState(); ctx.clearRect(0, 0, canvas.width, canvas.height); }
     clearBtn.addEventListener('click', clearDrawing);
     floatClearBtn.addEventListener('click', clearDrawing);
 
     undoBtn.addEventListener('click', () => {
       if (!history.length) return;
       const img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      };
+      img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
       img.src = history.pop();
     });
 
     saveBtn.addEventListener('click', () => {
       const out = document.createElement('canvas');
-      out.width = canvas.width;
-      out.height = canvas.height;
+      out.width = canvas.width; out.height = canvas.height;
       const octx = out.getContext('2d');
-      octx.fillStyle = '#ffffff';
-      octx.fillRect(0, 0, out.width, out.height);
-      if (bgImage.src && bgImage.style.display !== 'none') {
-        octx.drawImage(bgImage, 0, 0, out.width, out.height);
-      }
+      octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height);
+      if (bgImage.src && bgImage.style.display !== 'none') octx.drawImage(bgImage, 0, 0, out.width, out.height);
       octx.drawImage(canvas, 0, 0);
       const a = document.createElement('a');
       a.download = 'caligrafia.png';
@@ -577,86 +287,55 @@
 
     function clientToDoc(clientX, clientY) {
       const r = workspace.getBoundingClientRect();
-      return {
-        x: (clientX - r.left - panX) / scale,
-        y: (clientY - r.top - panY) / scale
-      };
+      return { x: (clientX - r.left - panX) / scale, y: (clientY - r.top - panY) / scale };
     }
 
     function drawSegment(x1, y1, x2, y2, now) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const dist = Math.hypot(dx, dy);
-      const dt = Math.max(now - lastTime, 1);
-      const sizeScale = Math.max(1, docW / 900);
-      const sz = currentSize * sizeScale;
-
+      const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy), dt = Math.max(now - lastTime, 1);
+      const sz = currentSize * Math.max(1, docW / 900);
       ctx.save();
       if (currentBrush === 'eraser') {
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.strokeStyle = 'rgba(0,0,0,1)';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = sz * 2;
+        ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = sz * 2;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'fineliner') {
-        ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = sz;
+        ctx.strokeStyle = currentColor; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = sz;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'marker') {
-        ctx.globalAlpha = 0.45;
-        ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'square'; ctx.lineJoin = 'round'; ctx.lineWidth = sz * 2.4;
+        ctx.globalAlpha = 0.45; ctx.strokeStyle = currentColor; ctx.lineCap = 'square'; ctx.lineJoin = 'round'; ctx.lineWidth = sz * 2.4;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'calligraphy') {
         ctx.fillStyle = currentColor;
-        const steps = Math.max(Math.ceil(dist), 1);
-        const angle = -Math.PI / 4;
-        const nib = sz * 1.4;
-        const cos = Math.cos(angle) * nib;
-        const sin = Math.sin(angle) * nib;
+        const steps = Math.max(Math.ceil(dist), 1), angle = -Math.PI / 4, nib = sz * 1.4;
+        const cos = Math.cos(angle) * nib, sin = Math.sin(angle) * nib, s = Math.max(1, docW / 900);
         for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const x = x1 + dx * t;
-          const y = y1 + dy * t;
+          const t = i / steps, x = x1 + dx * t, y = y1 + dy * t;
           ctx.beginPath();
-          ctx.moveTo(x - cos, y - sin);
-          ctx.lineTo(x + cos, y + sin);
-          ctx.lineTo(x + cos + 1.5 * sizeScale, y + sin + 1.5 * sizeScale);
-          ctx.lineTo(x - cos + 1.5 * sizeScale, y - sin + 1.5 * sizeScale);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(x - cos, y - sin); ctx.lineTo(x + cos, y + sin);
+          ctx.lineTo(x + cos + 1.5 * s, y + sin + 1.5 * s); ctx.lineTo(x - cos + 1.5 * s, y - sin + 1.5 * s);
+          ctx.closePath(); ctx.fill();
         }
       } else if (currentBrush === 'brush') {
-        const velocity = dist / dt;
-        const targetWidth = Math.max(sz * 0.35, Math.min(sz * 2.2, sz * 1.8 - velocity * 2.5));
-        const width = lastWidth * 0.7 + targetWidth * 0.3;
-        lastWidth = width;
-        ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
+        const target = Math.max(sz * 0.35, Math.min(sz * 2.2, sz * 1.8 - (dist / dt) * 2.5));
+        const width = lastWidth * 0.7 + target * 0.3; lastWidth = width;
+        ctx.strokeStyle = currentColor; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'pencil') {
         ctx.fillStyle = currentColor;
-        const steps = Math.max(Math.ceil(dist / 1.5), 1);
+        const steps = Math.max(Math.ceil(dist / 1.5), 1), s = Math.max(1, docW / 900);
         for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const x = x1 + dx * t;
-          const y = y1 + dy * t;
+          const t = i / steps, x = x1 + dx * t, y = y1 + dy * t;
           const grain = Math.max(3, Math.floor(sz * 0.9));
           for (let g = 0; g < grain; g++) {
-            const ox = (Math.random() - 0.5) * sz;
-            const oy = (Math.random() - 0.5) * sz;
             ctx.globalAlpha = Math.random() * 0.35 + 0.12;
-            ctx.fillRect(x + ox, y + oy, 1.5 * sizeScale, 1.5 * sizeScale);
+            ctx.fillRect(x + (Math.random() - 0.5) * sz, y + (Math.random() - 0.5) * sz, 1.5 * s, 1.5 * s);
           }
         }
       }
       ctx.restore();
     }
 
-    function getTouchCenter(t0, t1) {
-      return { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
-    }
+    function touchCenter(t0, t1) { return { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 }; }
 
     workspace.addEventListener('touchstart', (e) => {
       e.preventDefault();
@@ -665,15 +344,11 @@
         mode = 'gesture';
         const [t0, t1] = [e.touches[0], e.touches[1]];
         pinchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-        pinchStartScale = scale;
-        pinchStartCenter = getTouchCenter(t0, t1);
+        pinchStartScale = scale; pinchStartCenter = touchCenter(t0, t1);
       } else if (e.touches.length === 1) {
-        mode = 'draw';
-        saveState();
-        const t = e.touches[0];
-        const p = clientToDoc(t.clientX, t.clientY);
-        lastX = p.x; lastY = p.y;
-        lastTime = performance.now();
+        mode = 'draw'; saveState();
+        const t = e.touches[0], p = clientToDoc(t.clientX, t.clientY);
+        lastX = p.x; lastY = p.y; lastTime = performance.now();
         lastWidth = currentSize * Math.max(1, docW / 900);
         drawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1, lastTime);
       }
@@ -684,65 +359,42 @@
       if (mode === 'gesture' && e.touches.length >= 2) {
         const [t0, t1] = [e.touches[0], e.touches[1]];
         const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-        const center = getTouchCenter(t0, t1);
-        const r = workspace.getBoundingClientRect();
-
+        const center = touchCenter(t0, t1), r = workspace.getBoundingClientRect();
         if (pinchStartDist > 0) {
-          const nextScale = Math.max(0.25, Math.min(8, pinchStartScale * (dist / pinchStartDist)));
-          const cx = center.x - r.left;
-          const cy = center.y - r.top;
-          const ratio = nextScale / scale;
-          panX = cx - (cx - panX) * ratio;
-          panY = cy - (cy - panY) * ratio;
-          scale = nextScale;
+          const next = Math.max(0.25, Math.min(8, pinchStartScale * (dist / pinchStartDist)));
+          const cx = center.x - r.left, cy = center.y - r.top, ratio = next / scale;
+          panX = cx - (cx - panX) * ratio; panY = cy - (cy - panY) * ratio; scale = next;
         }
-        if (pinchStartCenter) {
-          panX += center.x - pinchStartCenter.x;
-          panY += center.y - pinchStartCenter.y;
-        }
-        pinchStartCenter = center;
-        applyTransform(true);
+        if (pinchStartCenter) { panX += center.x - pinchStartCenter.x; panY += center.y - pinchStartCenter.y; }
+        pinchStartCenter = center; applyTransform(true);
       } else if (mode === 'draw' && e.touches.length === 1) {
-        const t = e.touches[0];
-        const p = clientToDoc(t.clientX, t.clientY);
-        const now = performance.now();
+        const t = e.touches[0], p = clientToDoc(t.clientX, t.clientY), now = performance.now();
         drawSegment(lastX, lastY, p.x, p.y, now);
-        lastX = p.x; lastY = p.y;
-        lastTime = now;
+        lastX = p.x; lastY = p.y; lastTime = now;
       }
     }, { passive: false });
 
     workspace.addEventListener('touchend', (e) => {
-      if (e.touches.length === 0) {
-        mode = 'none';
-        pinchStartCenter = null;
-        saveViewState();
-      } else if (e.touches.length === 1) {
-        mode = 'none';
-      }
+      if (e.touches.length === 0) { mode = 'none'; pinchStartCenter = null; saveView(); }
+      else if (e.touches.length === 1) mode = 'none';
     });
 
     let mouseDown = false;
     workspace.addEventListener('mousedown', (e) => {
-      mouseDown = true;
-      saveState();
+      mouseDown = true; saveState();
       const p = clientToDoc(e.clientX, e.clientY);
-      lastX = p.x; lastY = p.y;
-      lastTime = performance.now();
+      lastX = p.x; lastY = p.y; lastTime = performance.now();
       lastWidth = currentSize * Math.max(1, docW / 900);
       drawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1, lastTime);
     });
     window.addEventListener('mousemove', (e) => {
       if (!mouseDown) return;
-      const p = clientToDoc(e.clientX, e.clientY);
-      const now = performance.now();
+      const p = clientToDoc(e.clientX, e.clientY), now = performance.now();
       drawSegment(lastX, lastY, p.x, p.y, now);
-      lastX = p.x; lastY = p.y;
-      lastTime = now;
+      lastX = p.x; lastY = p.y; lastTime = now;
     });
     window.addEventListener('mouseup', () => { mouseDown = false; });
 
-    // Registro del Service Worker externo (sw.js en la raíz del repo)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
