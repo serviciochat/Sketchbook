@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Caligrafía y Dibujo v2</title>
+  <meta name="theme-color" content="#1e1e1e" />
+  <title>Caligrafía y Dibujo Offline</title>
+  <link id="manifestLink" rel="manifest" />
   <style>
     * {
       box-sizing: border-box;
@@ -67,7 +69,22 @@
       font-size: 15px;
     }
 
-    /* Modo limpio: solo papelera pequeña y ojo flotantes */
+    .offline-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #14532d;
+      color: #bbf7d0;
+      border: 1px solid #22c55e55;
+      white-space: nowrap;
+    }
+
+    .offline-badge.no-net {
+      background: #78350f;
+      color: #fde68a;
+      border-color: #f59e0b66;
+    }
+
     .floating-controls {
       position: fixed;
       top: 10px;
@@ -241,6 +258,7 @@
       <button class="btn btn-zoom" id="fillBtn">Llenar</button>
       <button class="btn btn-zoom" id="zoomInBtn">＋</button>
       <button class="btn" id="undoBtn">↩️</button>
+      <span class="offline-badge" id="netBadge">Offline listo</span>
     </div>
 
     <div class="top-group">
@@ -293,6 +311,7 @@
     const bgInput = document.getElementById('bgInput');
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
+    const netBadge = document.getElementById('netBadge');
 
     const hideUiBtn = document.getElementById('hideUiBtn');
     const showUiBtn = document.getElementById('showUiBtn');
@@ -308,6 +327,9 @@
     const sizeValue = document.getElementById('sizeValue');
     const colorPicker = document.getElementById('colorPicker');
 
+    const STORAGE_KEY_BG = 'caligrafia_offline_bg_v1';
+    const STORAGE_KEY_VIEW = 'caligrafia_offline_view_v1';
+
     let docW = 900;
     let docH = 1400;
     let scale = 1;
@@ -318,7 +340,7 @@
     let currentColor = '#111111';
     let currentSize = 6;
 
-    let mode = 'none'; // 'draw' | 'gesture' | 'none'
+    let mode = 'none';
     let lastX = 0;
     let lastY = 0;
     let lastTime = 0;
@@ -330,8 +352,40 @@
     const history = [];
     const MAX_HISTORY = 20;
 
-    function applyTransform() {
+    function updateNetBadge() {
+      const online = navigator.onLine;
+      netBadge.textContent = online ? 'Offline listo' : 'Sin red';
+      netBadge.classList.toggle('no-net', !online);
+    }
+    window.addEventListener('online', updateNetBadge);
+    window.addEventListener('offline', updateNetBadge);
+    updateNetBadge();
+
+    // Manifest en memoria para instalar como app
+    (function setupManifest() {
+      try {
+        const manifest = {
+          name: 'Caligrafía Offline',
+          short_name: 'Caligrafía',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#121212',
+          theme_color: '#1e1e1e'
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('manifestLink').href = URL.createObjectURL(mBlob);
+      } catch (_) {}
+    })();
+
+    function saveViewState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_VIEW, JSON.stringify({ scale, panX, panY, docW, docH }));
+      } catch (_) {}
+    }
+
+    function applyTransform(persist = true) {
       stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      if (persist) saveViewState();
     }
 
     function setDocSize(w, h) {
@@ -365,11 +419,37 @@
         : Math.min(r.width / docW, r.height / docH);
       panX = (r.width - docW * scale) / 2;
       panY = (r.height - docH * scale) / 2;
-      applyTransform();
+      applyTransform(true);
     }
 
-    setDocSize(900, 1400);
-    fitScreen(false);
+    function restoreSavedSession() {
+      try {
+        const savedBg = localStorage.getItem(STORAGE_KEY_BG);
+        if (savedBg) {
+          const img = new Image();
+          img.onload = () => {
+            bgImage.src = savedBg;
+            bgImage.style.display = 'block';
+            setDocSize(img.naturalWidth, img.naturalHeight);
+            const savedView = JSON.parse(localStorage.getItem(STORAGE_KEY_VIEW) || 'null');
+            if (savedView && savedView.scale) {
+              scale = savedView.scale;
+              panX = savedView.panX || 0;
+              panY = savedView.panY || 0;
+              applyTransform(false);
+            } else {
+              fitScreen(true);
+            }
+          };
+          img.src = savedBg;
+          return;
+        }
+      } catch (_) {}
+      setDocSize(900, 1400);
+      fitScreen(false);
+    }
+
+    restoreSavedSession();
 
     hideUiBtn.addEventListener('click', () => {
       document.body.classList.add('clean-mode');
@@ -387,7 +467,7 @@
       panX = cx - (cx - panX) * ratio;
       panY = cy - (cy - panY) * ratio;
       scale = next;
-      applyTransform();
+      applyTransform(true);
     }
 
     zoomInBtn.addEventListener('click', () => {
@@ -419,14 +499,16 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
         const img = new Image();
         img.onload = () => {
-          bgImage.src = ev.target.result;
+          bgImage.src = dataUrl;
           bgImage.style.display = 'block';
           setDocSize(img.naturalWidth, img.naturalHeight);
           fitScreen(true);
+          try { localStorage.setItem(STORAGE_KEY_BG, dataUrl); } catch (_) {}
         };
-        img.src = ev.target.result;
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     });
@@ -619,7 +701,7 @@
           panY += center.y - pinchStartCenter.y;
         }
         pinchStartCenter = center;
-        applyTransform();
+        applyTransform(true);
       } else if (mode === 'draw' && e.touches.length === 1) {
         const t = e.touches[0];
         const p = clientToDoc(t.clientX, t.clientY);
@@ -634,12 +716,12 @@
       if (e.touches.length === 0) {
         mode = 'none';
         pinchStartCenter = null;
+        saveViewState();
       } else if (e.touches.length === 1) {
         mode = 'none';
       }
     });
 
-    // Soporte ratón (PC)
     let mouseDown = false;
     workspace.addEventListener('mousedown', (e) => {
       mouseDown = true;
@@ -659,6 +741,13 @@
       lastTime = now;
     });
     window.addEventListener('mouseup', () => { mouseDown = false; });
+
+    // Registro del Service Worker externo (sw.js en la raíz del repo)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
