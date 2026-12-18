@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caligrafía y Dibujo Rápido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #fff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Barra superior */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #1e1e1e;
+      border-bottom: 1px solid #2e2e2e;
+      z-index: 10;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      background: #2f2f2f;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-upload {
+      background: #2563eb;
+    }
+
+    .btn-clear {
+      background: #dc2626;
+      padding: 8px 14px;
+    }
+
+    .btn-save {
+      background: #16a34a;
+    }
+
+    /* Área central del lienzo */
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #0a0a0a;
+      background-image: radial-gradient(#262626 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    /* Capa 1: Fondo (intocable al borrar) */
+    #bgImage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Capa 2: Dibujo / Caligrafía */
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Barra inferior de herramientas */
+    .bottom-panel {
+      background: #1e1e1e;
+      border-top: 1px solid #2e2e2e;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .brushes-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .brushes-row::-webkit-scrollbar { display: none; }
+
+    .brush-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid #3a3a3a;
+      background: #2a2a2a;
+      color: #e5e5e5;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .brush-btn.active {
+      border-color: #60a5fa;
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .colors {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #444;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .color-swatch.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+
+    #colorPicker {
+      width: 28px;
+      height: 28px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .size-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 120px;
+      font-size: 12px;
+      color: #d4d4d4;
+    }
+
+    .size-control input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <div class="top-bar">
+    <div class="top-group">
+      <label class="btn btn-upload" for="bgInput">🖼️ Fondo</label>
+      <input type="file" id="bgInput" accept="image/*" />
+      <button class="btn" id="undoBtn" title="Deshacer último trazo">↩️</button>
+    </div>
+
+    <div class="top-group">
+      <button class="btn btn-clear" id="clearBtn">🧹 Borrar</button>
+      <button class="btn btn-save" id="saveBtn" title="Guardar imagen">💾</button>
+    </div>
+  </div>
+
+  <!-- Área de Trabajo -->
+  <div class="workspace">
+    <div class="canvas-container" id="container">
+      <img id="bgImage" alt="Fondo" />
+      <canvas id="drawCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Panel Inferior -->
+  <div class="bottom-panel">
+    <div class="brushes-row" id="brushList">
+      <button class="brush-btn active" data-brush="fineliner">✒️ Pluma fina</button>
+      <button class="brush-btn" data-brush="calligraphy">🖋️ Caligrafía</button>
+      <button class="brush-btn" data-brush="brush">🖌️ Pincel</button>
+      <button class="brush-btn" data-brush="pencil">✏️ Lápiz</button>
+      <button class="brush-btn" data-brush="marker">🖍️ Marcador</button>
+      <button class="brush-btn" data-brush="eraser">🧽 Borrador</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="colors" id="colorPalette">
+        <div class="color-swatch active" data-color="#111111" style="background:#111111;"></div>
+        <div class="color-swatch" data-color="#ffffff" style="background:#ffffff;"></div>
+        <div class="color-swatch" data-color="#dc2626" style="background:#dc2626;"></div>
+        <div class="color-swatch" data-color="#2563eb" style="background:#2563eb;"></div>
+        <div class="color-swatch" data-color="#16a34a" style="background:#16a34a;"></div>
+        <div class="color-swatch" data-color="#eab308" style="background:#eab308;"></div>
+        <div class="color-swatch" data-color="#9333ea" style="background:#9333ea;"></div>
+        <input type="color" id="colorPicker" value="#111111" title="Más colores" />
+      </div>
+
+      <div class="size-control">
+        <span>Grosor: <strong id="sizeValue">6</strong></span>
+        <input type="range" id="sizeRange" min="1" max="50" value="6" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('container');
+    const bgImage = document.getElementById('bgImage');
+    const bgInput = document.getElementById('bgInput');
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const clearBtn = document.getElementById('clearBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const sizeRange = document.getElementById('sizeRange');
+    const sizeValue = document.getElementById('sizeValue');
+    const colorPicker = document.getElementById('colorPicker');
+
+    let currentBrush = 'fineliner';
+    let currentColor = '#111111';
+    let currentSize = 6;
+
+    let drawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let lastWidth = 6;
+
+    // Historial para deshacer
+    const history = [];
+    const MAX_HISTORY = 20;
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      // Guardar el dibujo actual antes de redimensionar
+      let tempCanvas = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (tempCanvas) {
+        ctx.drawImage(tempCanvas, 0, 0, rect.width, rect.height);
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function saveState() {
+      if (history.length >= MAX_HISTORY) history.shift();
+      history.push(canvas.toDataURL());
+    }
+
+    // Subir imagen de fondo (se mantiene fija)
+    bgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        bgImage.src = ev.target.result;
+        bgImage.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Selección de pincel
+    document.querySelectorAll('.brush-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentBrush = btn.dataset.brush;
+      });
+    });
+
+    // Selección de color
+    document.querySelectorAll('.color-swatch').forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        currentColor = swatch.dataset.color;
+        colorPicker.value = currentColor;
+      });
+    });
+
+    colorPicker.addEventListener('input', (e) => {
+      currentColor = e.target.value;
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    });
+
+    // Tamaño del trazo
+    sizeRange.addEventListener('input', (e) => {
+      currentSize = parseInt(e.target.value, 10);
+      sizeValue.textContent = currentSize;
+    });
+
+    // Botón de BORRADO RÁPIDO (1 clic, mantiene el fondo)
+    clearBtn.addEventListener('click', () => {
+      saveState();
+      const rect = container.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+    });
+
+    // Deshacer
+    undoBtn.addEventListener('click', () => {
+      if (history.length === 0) return;
+      const img = new Image();
+      img.onload = () => {
+        const rect = container.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      };
+      img.src = history.pop();
+    });
+
+    // Guardar imagen final (Fondo + Dibujo)
+    saveBtn.addEventListener('click', () => {
+      const rect = container.getBoundingClientRect();
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Fondo blanco base
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, rect.width, rect.height);
+
+      // Dibujar imagen de fondo con object-fit: contain
+      if (bgImage.src && bgImage.style.display !== 'none') {
+        const iw = bgImage.naturalWidth;
+        const ih = bgImage.naturalHeight;
+        const scale = Math.min(rect.width / iw, rect.height / ih);
+        const w = iw * scale;
+        const h = ih * scale;
+        const x = (rect.width - w) / 2;
+        const y = (rect.height - h) / 2;
+        octx.drawImage(bgImage, x, y, w, h);
+      }
+
+      // Dibujar capa de caligrafía encima
+      octx.drawImage(canvas, 0, 0, rect.width, rect.height);
+
+      const link = document.createElement('a');
+      link.download = 'caligrafia.png';
+      link.href = out.toDataURL('image/png');
+      link.click();
+    });
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function drawSegment(x1, y1, x2, y2, now) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const dt = Math.max(now - lastTime, 1);
+
+      ctx.save();
+
+      if (currentBrush === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = currentSize * 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (currentBrush === 'fineliner') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = currentColor;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = currentSize;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (currentBrush === 'marker') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = currentColor;
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = currentSize * 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (currentBrush === 'calligraphy') {
+        // Pluma biselada en ángulo de 45°
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = currentColor;
+        const steps = Math.max(Math.ceil(dist), 1);
+        const angle = -Math.PI / 4;
+        const nib = currentSize * 1.4;
+        const cos = Math.cos(angle) * nib;
+        const sin = Math.sin(angle) * nib;
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = x1 + dx * t;
+          const y = y1 + dy * t;
+          ctx.beginPath();
+          ctx.moveTo(x - cos, y - sin);
+          ctx.lineTo(x + cos, y + sin);
+          ctx.lineTo(x + cos + 1.2, y + sin + 1.2);
+          ctx.lineTo(x - cos + 1.2, y - sin + 1.2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (currentBrush === 'brush') {
+        // Grosor dinámico según velocidad
+        ctx.globalCompositeOperation = 'source-over';
+        const velocity = dist / dt;
+        const targetWidth = Math.max(
+          currentSize * 0.35,
+          Math.min(currentSize * 2.2, currentSize * 1.8 - velocity * 2.5)
+        );
+        const width = lastWidth * 0.7 + targetWidth * 0.3;
+        lastWidth = width;
+
+        ctx.strokeStyle = currentColor;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (currentBrush === 'pencil') {
+        // Lápiz grafito con textura
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = currentColor;
+        const steps = Math.max(Math.ceil(dist / 1.5), 1);
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = x1 + dx * t;
+          const y = y1 + dy * t;
+          const grain = Math.max(3, Math.floor(currentSize * 0.9));
+          for (let g = 0; g < grain; g++) {
+            const ox = (Math.random() - 0.5) * currentSize;
+            const oy = (Math.random() - 0.5) * currentSize;
+            ctx.globalAlpha = Math.random() * 0.35 + 0.12;
+            ctx.fillRect(x + ox, y + oy, 1.4, 1.4);
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      saveState();
+      drawing = true;
+      const pos = getPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+      lastTime = performance.now();
+      lastWidth = currentSize;
+      drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1, lastTime);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      const now = performance.now();
+      drawSegment(lastX, lastY, pos.x, pos.y, now);
+      lastX = pos.x;
+      lastY = pos.y;
+      lastTime = now;
+    });
+
+    function endStroke() {
+      drawing = false;
+    }
+
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+  </script>
+</body>
+</html>
