@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Caligrafía y Dibujo Rápido</title>
+  <title>Caligrafía y Dibujo v2</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,7 +23,6 @@
       overflow: hidden;
     }
 
-    /* Barra superior */
     .top-bar {
       display: flex;
       align-items: center;
@@ -38,40 +37,37 @@
     .top-group {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn {
       border: none;
       border-radius: 9px;
-      padding: 7px 10px;
+      padding: 7px 9px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
       color: #fff;
       background: #2f2f2f;
-      transition: transform 0.08s ease;
     }
 
     .btn:active { transform: scale(0.94); }
     .btn-upload { background: #2563eb; }
     .btn-save { background: #16a34a; }
-    .btn-zoom { min-width: 32px; padding: 7px 6px; font-size: 13px; }
+    .btn-zoom { min-width: 30px; padding: 7px 6px; font-size: 12px; }
 
     .btn-trash {
       background: #dc2626;
-      width: 36px;
-      height: 34px;
+      width: 34px;
+      height: 32px;
       padding: 0;
-      font-size: 16px;
-      border-radius: 9px;
+      font-size: 15px;
     }
 
-    /* Botones flotantes cuando se ocultan los paneles */
+    /* Modo limpio: solo papelera pequeña y ojo flotantes */
     .floating-controls {
       position: fixed;
       top: 10px;
@@ -92,26 +88,23 @@
     }
 
     .float-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(24, 24, 24, 0.85);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(24, 24, 24, 0.88);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      backdrop-filter: blur(6px);
     }
 
     .float-trash {
-      background: rgba(220, 38, 38, 0.92);
-      border-color: rgba(255,255,255,0.25);
+      background: rgba(220, 38, 38, 0.94);
     }
 
-    /* Área central del lienzo */
     .workspace {
       position: relative;
       flex: 1;
@@ -122,7 +115,7 @@
       touch-action: none;
     }
 
-    .transform-stage {
+    .stage {
       position: absolute;
       top: 0;
       left: 0;
@@ -133,7 +126,6 @@
     #bgImage {
       display: none;
       pointer-events: none;
-      user-select: none;
     }
 
     #drawCanvas {
@@ -141,10 +133,8 @@
       top: 0;
       left: 0;
       touch-action: none;
-      cursor: crosshair;
     }
 
-    /* Barra inferior */
     .bottom-panel {
       background: #1e1e1e;
       border-top: 1px solid #2e2e2e;
@@ -217,7 +207,6 @@
       padding: 0;
       background: transparent;
       cursor: pointer;
-      flex: 0 0 auto;
     }
 
     .size-control {
@@ -227,7 +216,6 @@
       flex: 1;
       min-width: 110px;
       font-size: 12px;
-      color: #d4d4d4;
     }
 
     .size-control input[type="range"] {
@@ -239,40 +227,36 @@
   </style>
 </head>
 <body>
-
-  <!-- Controles flotantes en modo limpio -->
   <div class="floating-controls">
     <button class="float-btn float-trash" id="floatClearBtn" title="Borrar dibujo">🗑️</button>
-    <button class="float-btn" id="showUiBtn" title="Mostrar herramientas">👁️</button>
+    <button class="float-btn" id="showUiBtn" title="Mostrar paneles">👁️</button>
   </div>
 
-  <!-- Barra Superior -->
   <div class="top-bar">
     <div class="top-group">
       <label class="btn btn-upload" for="bgInput">🖼️</label>
       <input type="file" id="bgInput" accept="image/*" />
-      <button class="btn btn-zoom" id="zoomOutBtn" title="Alejar">－</button>
-      <button class="btn btn-zoom" id="zoomResetBtn" title="Ajustar pantalla">1:1</button>
-      <button class="btn btn-zoom" id="zoomInBtn" title="Acercar">＋</button>
-      <button class="btn" id="undoBtn" title="Deshacer">↩️</button>
+      <button class="btn btn-zoom" id="zoomOutBtn">－</button>
+      <button class="btn btn-zoom" id="zoomResetBtn">1:1</button>
+      <button class="btn btn-zoom" id="fillBtn">Llenar</button>
+      <button class="btn btn-zoom" id="zoomInBtn">＋</button>
+      <button class="btn" id="undoBtn">↩️</button>
     </div>
 
     <div class="top-group">
       <button class="btn" id="hideUiBtn" title="Ocultar paneles">👁️</button>
-      <button class="btn btn-trash" id="clearBtn" title="Borrar solo el dibujo">🗑️</button>
+      <button class="btn btn-trash" id="clearBtn" title="Borrar dibujo">🗑️</button>
       <button class="btn btn-save" id="saveBtn" title="Guardar PNG">💾</button>
     </div>
   </div>
 
-  <!-- Área de Trabajo -->
   <div class="workspace" id="workspace">
-    <div class="transform-stage" id="stage">
+    <div class="stage" id="stage">
       <img id="bgImage" alt="Fondo" />
       <canvas id="drawCanvas"></canvas>
     </div>
   </div>
 
-  <!-- Panel Inferior -->
   <div class="bottom-panel">
     <div class="brushes-row" id="brushList">
       <button class="brush-btn active" data-brush="fineliner">✒️ Pluma fina</button>
@@ -292,7 +276,7 @@
         <div class="color-swatch" data-color="#16a34a" style="background:#16a34a;"></div>
         <div class="color-swatch" data-color="#eab308" style="background:#eab308;"></div>
         <div class="color-swatch" data-color="#9333ea" style="background:#9333ea;"></div>
-        <input type="color" id="colorPicker" value="#111111" title="Más colores" />
+        <input type="color" id="colorPicker" value="#111111" />
       </div>
 
       <div class="size-control">
@@ -319,14 +303,13 @@
     const zoomInBtn = document.getElementById('zoomInBtn');
     const zoomOutBtn = document.getElementById('zoomOutBtn');
     const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const fillBtn = document.getElementById('fillBtn');
     const sizeRange = document.getElementById('sizeRange');
     const sizeValue = document.getElementById('sizeValue');
     const colorPicker = document.getElementById('colorPicker');
 
-    let docWidth = 900;
-    let docHeight = 1400;
-
-    // Transformación (zoom + desplazamiento)
+    let docW = 900;
+    let docH = 1400;
     let scale = 1;
     let panX = 0;
     let panY = 0;
@@ -335,16 +318,14 @@
     let currentColor = '#111111';
     let currentSize = 6;
 
-    const pointers = new Map();
-    let isPanning = false;
-    let isDrawing = false;
-    let lastPinchDist = null;
-    let lastPinchCenter = null;
-
+    let mode = 'none'; // 'draw' | 'gesture' | 'none'
     let lastX = 0;
     let lastY = 0;
     let lastTime = 0;
     let lastWidth = 6;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchStartCenter = null;
 
     const history = [];
     const MAX_HISTORY = 20;
@@ -354,77 +335,78 @@
     }
 
     function setDocSize(w, h) {
-      docWidth = Math.max(200, Math.round(w));
-      docHeight = Math.max(200, Math.round(h));
+      docW = Math.max(200, Math.round(w));
+      docH = Math.max(200, Math.round(h));
 
-      // Preservar dibujo previo
       const temp = document.createElement('canvas');
       temp.width = canvas.width;
       temp.height = canvas.height;
       temp.getContext('2d').drawImage(canvas, 0, 0);
 
-      stage.style.width = docWidth + 'px';
-      stage.style.height = docHeight + 'px';
-      canvas.width = docWidth;
-      canvas.height = docHeight;
-      canvas.style.width = docWidth + 'px';
-      canvas.style.height = docHeight + 'px';
-
-      bgImage.style.width = docWidth + 'px';
-      bgImage.style.height = docHeight + 'px';
+      stage.style.width = docW + 'px';
+      stage.style.height = docH + 'px';
+      canvas.width = docW;
+      canvas.height = docH;
+      canvas.style.width = docW + 'px';
+      canvas.style.height = docH + 'px';
+      bgImage.style.width = docW + 'px';
+      bgImage.style.height = docH + 'px';
 
       if (temp.width > 0 && temp.height > 0) {
-        ctx.drawImage(temp, 0, 0, docWidth, docHeight);
+        ctx.drawImage(temp, 0, 0, docW, docH);
       }
     }
 
-    function fitToScreen() {
-      const rect = workspace.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const fitScale = Math.min(rect.width / docWidth, rect.height / docHeight);
-      scale = fitScale;
-      panX = (rect.width - docWidth * scale) / 2;
-      panY = (rect.height - docHeight * scale) / 2;
+    function fitScreen(cover = false) {
+      const r = workspace.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      scale = cover
+        ? Math.max(r.width / docW, r.height / docH)
+        : Math.min(r.width / docW, r.height / docH);
+      panX = (r.width - docW * scale) / 2;
+      panY = (r.height - docH * scale) / 2;
       applyTransform();
     }
 
     setDocSize(900, 1400);
-    fitToScreen();
+    fitScreen(false);
 
-    // Ocultar / mostrar paneles
-    function toggleCleanMode(enable) {
-      document.body.classList.toggle('clean-mode', enable);
-      requestAnimationFrame(fitToScreen);
-    }
+    hideUiBtn.addEventListener('click', () => {
+      document.body.classList.add('clean-mode');
+      requestAnimationFrame(() => fitScreen(false));
+    });
 
-    hideUiBtn.addEventListener('click', () => toggleCleanMode(true));
-    showUiBtn.addEventListener('click', () => toggleCleanMode(false));
+    showUiBtn.addEventListener('click', () => {
+      document.body.classList.remove('clean-mode');
+      requestAnimationFrame(() => fitScreen(false));
+    });
 
-    // Zoom botones
     function zoomAt(factor, cx, cy) {
-      const nextScale = Math.max(0.25, Math.min(6, scale * factor));
-      const ratio = nextScale / scale;
+      const next = Math.max(0.25, Math.min(8, scale * factor));
+      const ratio = next / scale;
       panX = cx - (cx - panX) * ratio;
       panY = cy - (cy - panY) * ratio;
-      scale = nextScale;
+      scale = next;
       applyTransform();
     }
 
     zoomInBtn.addEventListener('click', () => {
       const r = workspace.getBoundingClientRect();
-      zoomAt(1.25, r.width / 2, r.height / 2);
+      zoomAt(1.3, r.width / 2, r.height / 2);
     });
+
     zoomOutBtn.addEventListener('click', () => {
       const r = workspace.getBoundingClientRect();
-      zoomAt(0.8, r.width / 2, r.height / 2);
+      zoomAt(0.75, r.width / 2, r.height / 2);
     });
-    zoomResetBtn.addEventListener('click', fitToScreen);
+
+    zoomResetBtn.addEventListener('click', () => fitScreen(false));
+    fillBtn.addEventListener('click', () => fitScreen(true));
 
     workspace.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = workspace.getBoundingClientRect();
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      zoomAt(factor, e.clientX - r.left, e.clientY - r.top);
+      zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
 
     function saveState() {
@@ -432,7 +414,6 @@
       history.push(canvas.toDataURL());
     }
 
-    // Subir imagen de fondo y adaptar lienzo a su resolución real
     bgInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -443,14 +424,13 @@
           bgImage.src = ev.target.result;
           bgImage.style.display = 'block';
           setDocSize(img.naturalWidth, img.naturalHeight);
-          fitToScreen();
+          fitScreen(true);
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    // Pinceles
     document.querySelectorAll('.brush-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
@@ -459,7 +439,6 @@
       });
     });
 
-    // Colores
     document.querySelectorAll('.color-swatch').forEach(swatch => {
       swatch.addEventListener('click', () => {
         document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
@@ -479,7 +458,6 @@
       sizeValue.textContent = currentSize;
     });
 
-    // Borrado rápido (mantiene fondo y zoom)
     function clearDrawing() {
       saveState();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -488,9 +466,8 @@
     clearBtn.addEventListener('click', clearDrawing);
     floatClearBtn.addEventListener('click', clearDrawing);
 
-    // Deshacer
     undoBtn.addEventListener('click', () => {
-      if (history.length === 0) return;
+      if (!history.length) return;
       const img = new Image();
       img.onload = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -499,7 +476,6 @@
       img.src = history.pop();
     });
 
-    // Guardar PNG (Fondo + Dibujo)
     saveBtn.addEventListener('click', () => {
       const out = document.createElement('canvas');
       out.width = canvas.width;
@@ -511,10 +487,10 @@
         octx.drawImage(bgImage, 0, 0, out.width, out.height);
       }
       octx.drawImage(canvas, 0, 0);
-      const link = document.createElement('a');
-      link.download = 'caligrafia.png';
-      link.href = out.toDataURL('image/png');
-      link.click();
+      const a = document.createElement('a');
+      a.download = 'caligrafia.png';
+      a.href = out.toDataURL('image/png');
+      a.click();
     });
 
     function clientToDoc(clientX, clientY) {
@@ -530,40 +506,26 @@
       const dy = y2 - y1;
       const dist = Math.hypot(dx, dy);
       const dt = Math.max(now - lastTime, 1);
-      const sizeScale = Math.max(1, docWidth / 900);
+      const sizeScale = Math.max(1, docW / 900);
       const sz = currentSize * sizeScale;
 
       ctx.save();
-
       if (currentBrush === 'eraser') {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.strokeStyle = 'rgba(0,0,0,1)';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.lineWidth = sz * 2;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'fineliner') {
         ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = sz;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = sz;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'marker') {
         ctx.globalAlpha = 0.45;
         ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'square';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = sz * 2.4;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
+        ctx.lineCap = 'square'; ctx.lineJoin = 'round'; ctx.lineWidth = sz * 2.4;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'calligraphy') {
         ctx.fillStyle = currentColor;
         const steps = Math.max(Math.ceil(dist), 1);
@@ -589,13 +551,8 @@
         const width = lastWidth * 0.7 + targetWidth * 0.3;
         lastWidth = width;
         ctx.strokeStyle = currentColor;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       } else if (currentBrush === 'pencil') {
         ctx.fillStyle = currentColor;
         const steps = Math.max(Math.ceil(dist / 1.5), 1);
@@ -612,48 +569,44 @@
           }
         }
       }
-
       ctx.restore();
     }
 
-    // Soporte para 1 dedo (dibujar) y 2 dedos (pellizcar zoom + mover)
-    workspace.addEventListener('pointerdown', (e) => {
-      workspace.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    function getTouchCenter(t0, t1) {
+      return { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
+    }
 
-      if (pointers.size === 2) {
-        // Cancelar trazo si se ponen 2 dedos
-        isDrawing = false;
-        isPanning = true;
-        const pts = [...pointers.values()];
-        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        lastPinchCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-      } else if (pointers.size === 1) {
+    workspace.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (e.touches.length >= 2) {
+        if (mode === 'draw' && history.length) history.pop();
+        mode = 'gesture';
+        const [t0, t1] = [e.touches[0], e.touches[1]];
+        pinchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        pinchStartScale = scale;
+        pinchStartCenter = getTouchCenter(t0, t1);
+      } else if (e.touches.length === 1) {
+        mode = 'draw';
         saveState();
-        isDrawing = true;
-        isPanning = false;
-        const pos = clientToDoc(e.clientX, e.clientY);
-        lastX = pos.x;
-        lastY = pos.y;
+        const t = e.touches[0];
+        const p = clientToDoc(t.clientX, t.clientY);
+        lastX = p.x; lastY = p.y;
         lastTime = performance.now();
-        lastWidth = currentSize * Math.max(1, docWidth / 900);
-        drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1, lastTime);
+        lastWidth = currentSize * Math.max(1, docW / 900);
+        drawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1, lastTime);
       }
-    });
+    }, { passive: false });
 
-    workspace.addEventListener('pointermove', (e) => {
-      if (!pointers.has(e.pointerId)) return;
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-      if (pointers.size === 2 && isPanning) {
-        const pts = [...pointers.values()];
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    workspace.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (mode === 'gesture' && e.touches.length >= 2) {
+        const [t0, t1] = [e.touches[0], e.touches[1]];
+        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        const center = getTouchCenter(t0, t1);
         const r = workspace.getBoundingClientRect();
 
-        if (lastPinchDist > 0) {
-          const factor = dist / lastPinchDist;
-          const nextScale = Math.max(0.25, Math.min(6, scale * factor));
+        if (pinchStartDist > 0) {
+          const nextScale = Math.max(0.25, Math.min(8, pinchStartScale * (dist / pinchStartDist)));
           const cx = center.x - r.left;
           const cy = center.y - r.top;
           const ratio = nextScale / scale;
@@ -661,39 +614,51 @@
           panY = cy - (cy - panY) * ratio;
           scale = nextScale;
         }
-
-        if (lastPinchCenter) {
-          panX += center.x - lastPinchCenter.x;
-          panY += center.y - lastPinchCenter.y;
+        if (pinchStartCenter) {
+          panX += center.x - pinchStartCenter.x;
+          panY += center.y - pinchStartCenter.y;
         }
-
-        lastPinchDist = dist;
-        lastPinchCenter = center;
+        pinchStartCenter = center;
         applyTransform();
-      } else if (pointers.size === 1 && isDrawing) {
-        const pos = clientToDoc(e.clientX, e.clientY);
+      } else if (mode === 'draw' && e.touches.length === 1) {
+        const t = e.touches[0];
+        const p = clientToDoc(t.clientX, t.clientY);
         const now = performance.now();
-        drawSegment(lastX, lastY, pos.x, pos.y, now);
-        lastX = pos.x;
-        lastY = pos.y;
+        drawSegment(lastX, lastY, p.x, p.y, now);
+        lastX = p.x; lastY = p.y;
         lastTime = now;
+      }
+    }, { passive: false });
+
+    workspace.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        mode = 'none';
+        pinchStartCenter = null;
+      } else if (e.touches.length === 1) {
+        mode = 'none';
       }
     });
 
-    function handlePointerEnd(e) {
-      pointers.delete(e.pointerId);
-      if (pointers.size < 2) {
-        isPanning = false;
-        lastPinchDist = null;
-        lastPinchCenter = null;
-      }
-      if (pointers.size === 0) {
-        isDrawing = false;
-      }
-    }
-
-    workspace.addEventListener('pointerup', handlePointerEnd);
-    workspace.addEventListener('pointercancel', handlePointerEnd);
+    // Soporte ratón (PC)
+    let mouseDown = false;
+    workspace.addEventListener('mousedown', (e) => {
+      mouseDown = true;
+      saveState();
+      const p = clientToDoc(e.clientX, e.clientY);
+      lastX = p.x; lastY = p.y;
+      lastTime = performance.now();
+      lastWidth = currentSize * Math.max(1, docW / 900);
+      drawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1, lastTime);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDown) return;
+      const p = clientToDoc(e.clientX, e.clientY);
+      const now = performance.now();
+      drawSegment(lastX, lastY, p.x, p.y, now);
+      lastX = p.x; lastY = p.y;
+      lastTime = now;
+    });
+    window.addEventListener('mouseup', () => { mouseDown = false; });
   </script>
 </body>
 </html>
