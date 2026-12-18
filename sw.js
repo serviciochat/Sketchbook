@@ -1,5 +1,11 @@
-const CACHE_NAME = 'caligrafia-offline-v3';
-const ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'caligrafia-offline-v4';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
